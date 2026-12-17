@@ -3427,9 +3427,15 @@ function drawPolaroid(x, y, w, h, idx, rot, t){
   }
   ctx.restore();
   ctx.fillStyle = '#3c3a35';
-  ctx.font = kfont(15, '800');
+  var cap = ph ? ph.cap : '바다 사진';
+  var fs = 15;
+  ctx.font = kfont(fs, '800');
+  while (fs > 10 && ctx.measureText(cap).width > w - 18) {
+    fs -= 1;
+    ctx.font = kfont(fs, '800');
+  }
   ctx.textAlign = 'center';
-  ctx.fillText(ph ? ph.cap : '바다 사진', 0, h / 2 - 26);
+  ctx.fillText(cap, 0, h / 2 - 26);
   ctx.font = kfont(11, '700');
   ctx.fillStyle = 'rgba(60,58,53,0.55)';
   ctx.fillText('BADA WALK RUNNER', 0, h / 2 - 10);
@@ -3483,7 +3489,7 @@ function drawGalleryScreen(){
   }
   textAt('Esc 또는 G 로 돌아가기', 312, 680, 15, 'rgba(255,255,255,0.5)', '700');
   ctx.textAlign = 'right';
-  textAt('최고 점수 ' + fmt(save.best), 1190, 682, 18, 'rgba(255,255,255,0.7)', '800', 'right');
+  textAt('최고 점수 ' + fmt(save.best), 1190, 122, 18, 'rgba(255,255,255,0.7)', '800', 'right');
   ctx.textAlign = 'left';
 }
 
