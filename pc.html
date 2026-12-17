@@ -502,16 +502,16 @@ var POOLS = {
 };
 
 var OBSDEF = {
-  log:      { w: 104, h: 76,  hp: 2, ground: true },
+  log:      { w: 104, h: 76,  hp: 1, ground: true },
   cone:     { w: 58,  h: 78,  hp: 1, ground: true },
-  bench:    { w: 138, h: 88,  hp: 3, ground: true },
-  ball:     { w: 80,  h: 80,  hp: 2, ground: true, move: 'roll' },
-  crab:     { w: 96,  h: 60,  hp: 2, ground: true, move: 'scuttle' },
-  rock:     { w: 88,  h: 72,  hp: 3, ground: true },
-  wall:     { w: 74,  h: 120, hp: 3, ground: true },
-  cloudpuff:{ w: 124, h: 84,  hp: 2, ground: true },
+  bench:    { w: 138, h: 88,  hp: 2, ground: true },
+  ball:     { w: 80,  h: 80,  hp: 1, ground: true, move: 'roll' },
+  crab:     { w: 96,  h: 60,  hp: 1, ground: true, move: 'scuttle' },
+  rock:     { w: 88,  h: 72,  hp: 2, ground: true },
+  wall:     { w: 74,  h: 120, hp: 2, ground: true },
+  cloudpuff:{ w: 124, h: 84,  hp: 1, ground: true },
   gull:     { w: 88,  h: 48,  hp: 1, ground: false, gap: 98,  move: 'flap' },
-  drone:    { w: 84,  h: 54,  hp: 2, ground: false, gap: 100, move: 'hover' },
+  drone:    { w: 84,  h: 54,  hp: 1, ground: false, gap: 100, move: 'hover' },
   balloon:  { w: 68,  h: 86,  hp: 1, ground: false, gap: 96,  move: 'bob' }
 };
 
@@ -721,13 +721,13 @@ function spawnBeat(){
   } else if (r < 0.70) {
     var k1 = pick(pool.ground);
     addObstacle(k1, x);
-    addObstacle(pick(pool.ground), x + rand(360, 430) + diff * 60);
+    addObstacle(pick(pool.ground), x + rand(430, 510) + diff * 50);
     arcItems(x + 20, 3, 95, 172);
     arcItems(x + 430, 2, 100, 150);
   } else if (r < 0.86) {
     addObstacle(pick(pool.air), x);
     arcItems(x + 10, 3, 56, 104);
-    addObstacle(pick(pool.ground), x + rand(420, 500));
+    addObstacle(pick(pool.ground), x + rand(470, 550));
     arcItems(x + 470, 3, 95, 170);
   } else {
     addObstacle(pick(pool.air), x);
@@ -736,7 +736,7 @@ function spawnBeat(){
   }
 
   /* 하트·별: 일정 거리마다 */
-  var hEvery = 210;
+  var hEvery = 180;
   if (G.meters - (G.heartsSpawned || 0) > hEvery && G.hearts < MAX_HEARTS) {
     G.heartsSpawned = G.meters;
     addItem('heart', x + rand(200, 480), GROUND - rand(96, 140));
@@ -746,7 +746,7 @@ function spawnBeat(){
     addItem('star', x + rand(140, 420), GROUND - rand(70, 130));
   }
 
-  var gap = lerp(660, 470, diff) + rand(0, 100);
+  var gap = lerp(730, 560, diff) + rand(0, 110);
   if (G.stage.theme === 'sky') gap *= 0.94;
   G.nextSpawn = G.dist + gap;
 }
@@ -791,7 +791,7 @@ function hurt(srcX){
   var p = G.player;
   if (p.invuln > 0 || p.dead) return;
   G.hearts -= 1;
-  p.invuln = 1.45;
+  p.invuln = 1.6;
   G.combo = 0; G.comboT = 0;
   G.shake = 12; G.flash = 0.42;
   Snd.hurt();
