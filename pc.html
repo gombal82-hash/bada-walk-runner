@@ -789,6 +789,7 @@ function fire(){
 }
 
 /* ---------- 충돌 -------------------------------------------------------- */
+function bphase(b){ return b && b.phase !== 'dying' && b.phase !== 'intro'; }
 function boxHit(a, b){
   return a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
 }
@@ -1068,7 +1069,7 @@ function updateShots(dt){
     if (hitSomething && (!s.fever || s.pierce <= 0)) { G.shots.splice(i, 1); continue; }
 
     /* 보스 */
-    if (G.boss && !G.boss.dead && boxHit(sb, G.boss.box())) {
+    if (G.boss && bphase(G.boss) && boxHit(sb, bossBox(G.boss))) {
       damageBoss(s.dmg, s.x, s.y);
       if (!s.fever || --s.pierce <= 0) { G.shots.splice(i, 1); continue; }
     }
@@ -1998,8 +1999,8 @@ function bossBox(b){
   if (!b) return { x: 0, y: 0, w: 0, h: 0 };
   if (b.kind === 'vacuum') return { x: b.x - 118, y: b.y - 108, w: 236, h: 220 };
   if (b.kind === 'crab') return { x: b.x - 146, y: b.y - 78, w: 292, h: 158 };
-  if (b.kind === 'drone') return { x: b.x - 156, y: b.y - 98, w: 312, h: 204 };
-  return { x: b.x - 152, y: b.y - 124, w: 304, h: 268 };
+  if (b.kind === 'drone') return { x: b.x - 156, y: b.y - 98, w: 312, h: 244 };
+  return { x: b.x - 152, y: b.y - 124, w: 304, h: 292 };
 }
 
 function createBoss(kind){
