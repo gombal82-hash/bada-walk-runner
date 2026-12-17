@@ -2950,7 +2950,7 @@ function drawHeartIcon(cx, cy, r, filled, scale){
 }
 
 function keycap(x, y, label, w){
-  w = w || Math.max(34, label.length * 13 + 20);
+  w = w || Math.max(34, label.length * 12 + 16);
   var h = 34;
   ctx.fillStyle = 'rgba(255,255,255,0.14)';
   rrPath(x, y + 3, w, h, 7); ctx.fill();
@@ -2959,7 +2959,7 @@ function keycap(x, y, label, w){
   ctx.strokeStyle = 'rgba(120,140,175,0.55)'; ctx.lineWidth = 1.5;
   rrPath(x, y, w, h, 7); ctx.stroke();
   ctx.fillStyle = '#2b3448';
-  ctx.font = kfont(15, '800');
+  ctx.font = kfont(14, '800');
   ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
   ctx.fillText(label, x + w / 2, y + h / 2 + 1);
   ctx.textBaseline = 'alphabetic';
@@ -3301,10 +3301,10 @@ function drawTitleScreen(){
   /* 바다 히어로 */
   var hero = sprites.hero;
   if (hero && hero.complete && hero.naturalWidth) {
-    var hh = 344, hw = hh * (hero.naturalWidth / hero.naturalHeight);
+    var hh = 310, hw = hh * (hero.naturalWidth / hero.naturalHeight);
     ctx.save();
     ctx.globalAlpha = 0.98;
-    ctx.drawImage(hero, 1090, 640 - hh, hw, hh);
+    ctx.drawImage(hero, 1128, 652 - hh, hw, hh);
     ctx.restore();
   }
 
@@ -3312,37 +3312,36 @@ function drawTitleScreen(){
 }
 
 function drawControlsPanel(){
-  var x = 706, y = 96, w = 502, h = 470;
-  panel(x, y, w, h, { fill: 'rgba(10,18,30,0.72)', r: 24 });
-  textAt('조작법', x + 28, y + 48, 26, '#ffd166', '900');
-  textAt('키보드 + 마우스', x + 148, y + 48, 16, 'rgba(255,255,255,0.5)', '700');
+  var x = 690, y = 90, w = 446, h = 470;
+  panel(x, y, w, h, { fill: 'rgba(10,18,30,0.76)', r: 24 });
+  textAt('조작법', x + 26, y + 46, 25, '#ffd166', '900');
+  textAt('키보드 + 마우스', x + 136, y + 46, 15, 'rgba(255,255,255,0.5)', '700');
 
   var rows = [
     [['W', '↑', 'Space'], '점프 · 2단 점프'],
-    [['S', '↓'], '슬라이드 · 공중 급강하'],
-    [['D', 'F', 'Shift', '좌클릭'], '공격 (에너지탄 / 삼지창 빔)'],
+    [['S', '↓'], '슬라이드 · 급강하'],
+    [['D', 'F', 'Shift', '좌클릭'], '공격 · 삼지창 빔'],
     [['P', 'Esc'], '일시정지'],
     [['M'], '음소거'],
-    [['⛶', 'F11'], '전체화면']
+    [['F11'], '전체화면']
   ];
-  var ry = y + 92;
+  var ry = y + 84;
   for (var i = 0; i < rows.length; i++) {
-    var kx = x + 28;
+    var kx = x + 26;
     for (var k = 0; k < rows[i][0].length; k++) {
       var lbl = rows[i][0][k];
-      var kw = Math.max(38, lbl.length * 13 + 18);
-      if (k > 0 && kx + kw > x + w - 190) break;
+      var kw = Math.max(36, lbl.length * 12 + 14);
       keycap(kx, ry, lbl, kw);
-      kx += kw + 8;
+      kx += kw + 7;
     }
-    textAt(rows[i][1], x + 250, ry + 24, 17, 'rgba(255,255,255,0.9)', '700');
-    ry += 58;
+    textAt(rows[i][1], x + 272, ry + 23, 16, 'rgba(255,255,255,0.92)', '700');
+    ry += 50;
   }
 
   ctx.strokeStyle = 'rgba(255,255,255,0.12)'; ctx.lineWidth = 1;
-  ctx.beginPath(); ctx.moveTo(x + 28, y + 372); ctx.lineTo(x + w - 28, y + 372); ctx.stroke();
-  textAt('보상 사진 ' + save.photos.length + ' / ' + PHOTOS.length + ' 해금', x + 28, y + 410, 18, '#9fe6b4', '800');
-  textAt('스테이지를 클리어할 때마다 바다 사진이 열려요', x + 28, y + 440, 15, 'rgba(255,255,255,0.55)', '700');
+  ctx.beginPath(); ctx.moveTo(x + 26, y + 384); ctx.lineTo(x + w - 26, y + 384); ctx.stroke();
+  textAt('보상 사진 ' + save.photos.length + ' / ' + PHOTOS.length + ' 해금', x + 26, y + 418, 18, '#9fe6b4', '800');
+  textAt('클리어할 때마다 바다 사진이 열려요', x + 26, y + 446, 15, 'rgba(255,255,255,0.55)', '700');
 }
 
 /* ---------- 갤러리 ------------------------------------------------------ */
