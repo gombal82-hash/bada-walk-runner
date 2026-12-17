@@ -1284,6 +1284,11 @@ function drawBeach(){
   /* 바다 */
   ctx.fillStyle = skyGrad([[0, '#3f5a9e'], [0.5, '#6f6fae'], [1, '#c8899c']], 470, 566);
   ctx.fillRect(0, 470, W, 96);
+  var hz = ctx.createLinearGradient(0, 458, 0, 500);
+  hz.addColorStop(0, 'rgba(255,200,150,0.55)');
+  hz.addColorStop(1, 'rgba(255,200,150,0)');
+  ctx.fillStyle = hz;
+  ctx.fillRect(0, 458, W, 44);
   eachSlot(210, 0.5, function(x, n){
     var y = 486 + hR(n, 25, 0, 66);
     ctx.strokeStyle = 'rgba(255,225,180,' + (0.25 + hR(n, 26, 0, 0.35)).toFixed(2) + ')';
@@ -1382,14 +1387,25 @@ function drawNight(){
   hillLine(506, 12, 0.0026, 0.2, '#232a4c');
 
   /* 아스팔트 */
-  ctx.fillStyle = skyGrad([[0, '#2b3050'], [1, '#181c2e']], 520, 720);
+  ctx.fillStyle = skyGrad([[0, '#39406a'], [0.45, '#2f3456'], [1, '#242840']], 520, 720);
   ctx.fillRect(0, 520, W, 200);
-  ctx.fillStyle = 'rgba(140,170,255,0.1)';
+  ctx.fillStyle = 'rgba(150,178,255,0.16)';
   ctx.fillRect(0, 596, W, 124);
+  ctx.fillStyle = 'rgba(90,110,170,0.25)';
+  ctx.fillRect(0, 588, W, 8);
 
-  /* 가로등 */
+  /* 가로등 + 노면 불빛 */
   eachSlot(420, 0.9, function(x, n){
-    drawStreetLamp(x, 592, 200 + hR(n, 37, -14, 14));
+    var lh = 200 + hR(n, 37, -14, 14);
+    drawStreetLamp(x, 592, lh);
+    ctx.save();
+    ctx.globalAlpha = 0.5;
+    var lg = ctx.createRadialGradient(x + 24, 640, 6, x + 24, 640, 190);
+    lg.addColorStop(0, 'rgba(255,214,140,0.35)');
+    lg.addColorStop(1, 'rgba(255,214,140,0)');
+    ctx.fillStyle = lg;
+    ctx.beginPath(); ctx.ellipse(x + 24, 640, 190, 78, 0, 0, TAU); ctx.fill();
+    ctx.restore();
   });
   /* 노면 표시 */
   eachSlot(160, 1.0, function(x, n){
@@ -1409,7 +1425,7 @@ function drawNightBuilding(x, baseY, w, h, n){
     for (var xx = x + 10; xx < x + w - 12; xx += 18) {
       if (h01(n * 31 + xx * 0.7 + yy * 1.3) < 0.55) continue;
       var warm = h01(n + xx + yy) > 0.6;
-      ctx.fillStyle = warm ? 'rgba(255,214,140,0.85)' : 'rgba(150,210,255,0.7)';
+      ctx.fillStyle = warm ? 'rgba(255,222,150,0.95)' : 'rgba(165,220,255,0.85)';
       ctx.fillRect(xx, yy, 8, 10);
     }
   }
@@ -1841,7 +1857,9 @@ function drawPlayer(){
   var p = G.player;
   var alt = GROUND - p.y;
   var fade = clamp(1 - alt / (sH * 2.4), 0.18, 1);
-  ctx.fillStyle = 'rgba(60,44,30,' + (0.22 * fade + 0.03).toFixed(3) + ')';
+  var night = G.stage && G.stage.theme === 'night';
+  if (night) glowAt(p.x, p.y - sH * 0.42, sH * 1.05, 'rgba(200,215,255,0.16)', 'rgba(180,200,255,0)');
+  ctx.fillStyle = 'rgba(40,30,22,' + (0.28 * fade + 0.04).toFixed(3) + ')';
   ctx.beginPath();
   ctx.ellipse(p.x + sH * 0.04, GROUND + sH * 0.012,
     sH * 0.42 * (0.62 + fade * 0.38) * (1 + 0.3 * (p.slideT > 0 ? 1 : 0)),
