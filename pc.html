@@ -292,7 +292,8 @@ var G = {
   titleT: 0,
   gallerySel: -1,
   hintT: 0,
-  keyTimes: []
+  keyTimes: [],
+  jumpCount: 0, hitCount: 0, apex: GROUND
 };
 
 function makePlayer(){
@@ -314,12 +315,12 @@ function doJump(){
   if (G.state !== 'run' && G.state !== 'boss') return;
   if (p.dead) return;
   if (p.onGround) {
-    p.vy = -JUMP_V; p.onGround = false; p.jumps = 1; p.slideT = 0; p.dive = false;
+    p.vy = -JUMP_V; p.onGround = false; p.jumps = 1; p.slideT = 0; p.dive = false; G.jumpCount++;
     p.squash = -0.35;
     Snd.jump();
     dustBurst(p.x - 20, GROUND, 7, 0.7);
   } else if (p.jumps < 2) {
-    p.vy = -DJUMP_V; p.jumps = 2; p.dive = false;
+    p.vy = -DJUMP_V; p.jumps = 2; p.dive = false; G.jumpCount++;
     Snd.djump();
     addRing(p.x, p.y - sH * 0.25, 18, 62, 'rgba(255,236,180,0.85)', 0.35);
     for (var i = 0; i < 8; i++) addSpark(p.x + rand(-26, 26), p.y - sH * 0.2 + rand(-18, 18), 'rgba(255,232,160,0.95)', rand(2, 4), rand(-120, 120), rand(-90, 40), 0.4);
@@ -488,6 +489,7 @@ window.BADA_PC = {
       player: G.player ? { x: Math.round(G.player.x), y: Math.round(G.player.y), onGround: G.player.onGround } : null,
       speed: Math.round(G.speed), time: Math.round(G.time * 10) / 10,
       shotsN: G.shots.length,
+      jumps: G.jumpCount, hits: G.hitCount, apex: Math.round(G.apex),
       keyTimes: G.keyTimes.slice(-14),
       obs: G.obs.slice(0, 5).map(function(o){ return { k: o.kind, x: Math.round(o.x), y: Math.round(o.y) }; }),
       items: G.items.slice(0, 5).map(function(o){ return { k: o.kind, x: Math.round(o.x), y: Math.round(o.y) }; })
@@ -552,6 +554,7 @@ function resetWorld(){
   G.attackHeld = false; G.attackCd = 0;
   G.player = makePlayer();
   G.hintT = 0;
+  G.jumpCount = 0; G.hitCount = 0; G.apex = GROUND;
   G.nextSpawn = 620;
   G.heartsSpawned = 0;
   G.starsSpawned = 0;
@@ -800,6 +803,7 @@ function hurt(srcX){
   var p = G.player;
   if (p.invuln > 0 || p.dead) return;
   G.hearts -= 1;
+  G.hitCount++;
   p.invuln = 2.0;
   G.combo = 0; G.comboT = 0;
   G.shake = 12; G.flash = 0.42;
@@ -988,6 +992,7 @@ function updatePlayerPhysics(dt){
     }
     p.vy = 0;
   }
+  if (p.y < G.apex) G.apex = p.y;
   p.squash = lerp(p.squash, 0, Math.min(1, dt * 12));
   if (p.onGround) p.tilt = lerp(p.tilt, 0, Math.min(1, dt * 10));
 }
