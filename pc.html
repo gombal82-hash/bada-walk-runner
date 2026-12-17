@@ -1720,12 +1720,15 @@ function drawWall(x, y, w, h){
 
 function drawCloudObs(x, y, w, h, seed){
   ctx.fillStyle = '#ffffff';
+  ctx.strokeStyle = 'rgba(150,180,220,0.55)';
+  ctx.lineWidth = 3;
   ctx.beginPath();
   ctx.arc(x - w * 0.3, y + h * 0.66, h * 0.32, 0, TAU);
   ctx.arc(x - w * 0.06, y + h * 0.4, h * 0.42, 0, TAU);
   ctx.arc(x + w * 0.24, y + h * 0.52, h * 0.36, 0, TAU);
   ctx.arc(x + w * 0.4, y + h * 0.78, h * 0.24, 0, TAU);
   ctx.fill();
+  ctx.stroke();
   ctx.fillStyle = 'rgba(196,214,240,0.9)';
   ctx.beginPath(); ctx.ellipse(x, y + h * 0.92, w * 0.5, h * 0.14, 0, 0, TAU); ctx.fill();
   ctx.fillStyle = 'rgba(255,255,255,0.9)';
@@ -1916,10 +1919,13 @@ function drawPlayer(){
   ctx.save();
   if (p.invuln > 0 && Math.floor(p.invuln * 14) % 2 === 0) ctx.globalAlpha = 0.42;
   if (G.feverOn) {
-    /* 잔상 */
-    ctx.globalAlpha *= 0.22;
-    ctx.drawImage(img, p.x + dx - 22, p.y + cy * sy - bob + dy - cy, dw, dh);
-    ctx.globalAlpha = p.invuln > 0 && Math.floor(p.invuln * 14) % 2 === 0 ? 0.42 : 1;
+    /* 잔상 (뒤로 갈수록 흐리게) */
+    var ga = ctx.globalAlpha;
+    ctx.globalAlpha = ga * 0.14;
+    ctx.drawImage(img, p.x + dx - 30, p.y + cy * sy - bob + dy - cy, dw, dh);
+    ctx.globalAlpha = ga * 0.08;
+    ctx.drawImage(img, p.x + dx - 58, p.y + cy * sy - bob + dy - cy, dw, dh);
+    ctx.globalAlpha = ga;
   }
   ctx.translate(p.x, p.y + cy * sy - bob);
   ctx.rotate(tilt);
@@ -2747,20 +2753,20 @@ function drawStormArt(b){
   ctx.beginPath(); ctx.moveTo(70, -46); ctx.lineTo(30, -40); ctx.stroke();
 
   /* 입 */
-  ctx.fillStyle = '#1a1b30';
-  ctx.beginPath();
-  ctx.moveTo(-40, 18);
-  ctx.quadraticCurveTo(0, 58, 40, 18);
-  ctx.quadraticCurveTo(0, 34, -40, 18);
-  ctx.fill();
+  ctx.fillStyle = '#0d0e1c';
+  rrPath(-46, 12, 92, 36, 18); ctx.fill();
+  ctx.strokeStyle = 'rgba(255,224,120,0.35)'; ctx.lineWidth = 2;
+  rrPath(-46, 12, 92, 36, 18); ctx.stroke();
   ctx.fillStyle = '#fff8dc';
   for (var tt = 0; tt < 5; tt++) {
     ctx.beginPath();
-    ctx.moveTo(-28 + tt * 14, 24);
-    ctx.lineTo(-22 + tt * 14, 36);
-    ctx.lineTo(-16 + tt * 14, 25);
+    ctx.moveTo(-32 + tt * 15, 16);
+    ctx.lineTo(-25 + tt * 15, 30);
+    ctx.lineTo(-18 + tt * 15, 16);
     ctx.closePath(); ctx.fill();
   }
+  ctx.fillStyle = '#c9536a';
+  ctx.beginPath(); ctx.ellipse(0, 40, 22, 5, 0, 0, TAU); ctx.fill();
 
   /* 빗줄기 */
   ctx.strokeStyle = 'rgba(150,190,255,0.55)';
@@ -3631,8 +3637,12 @@ function drawHint(){
   var a = clamp(1 - (G.hintT - 4) / 3, 0, 1);
   ctx.save();
   ctx.globalAlpha = a * 0.9;
-  textAt('W / ↑ / Space 점프 · S / ↓ 슬라이드 · D / F / Shift / 좌클릭 공격 · P 일시정지',
-    W / 2, H - 28, 17, 'rgba(255,255,255,0.85)', '700', 'center');
+  var msg = 'W / ↑ / Space 점프 · S / ↓ 슬라이드 · D / F / Shift / 좌클릭 공격 · P 일시정지';
+  ctx.font = kfont(17, '700');
+  var tw = ctx.measureText(msg).width;
+  ctx.fillStyle = 'rgba(12,18,30,0.55)';
+  rrPath(W / 2 - tw / 2 - 18, H - 52, tw + 36, 34, 17); ctx.fill();
+  textAt(msg, W / 2, H - 29, 17, 'rgba(255,255,255,0.92)', '700', 'center');
   ctx.restore();
   ctx.textAlign = 'left';
 }
