@@ -2027,7 +2027,7 @@ function drawWorld(){
   var i;
   for (i = 0; i < G.obs.length; i++) drawObstacle(G.obs[i]);
   for (i = 0; i < G.items.length; i++) drawItem(G.items[i]);
-  drawPlayer();
+  if (G.state !== 'clear') drawPlayer();
   for (i = 0; i < G.shots.length; i++) drawShot(G.shots[i]);
   drawParts(true);
   drawPops();
@@ -3689,7 +3689,7 @@ function render(){
   ctx.restore();
 
   drawVignette();
-  drawHUD();
+  if (G.state !== 'clear' && G.state !== 'gameover') drawHUD();
   drawHint();
   drawBanner();
   drawToast();
