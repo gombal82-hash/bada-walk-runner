@@ -1446,10 +1446,10 @@ function drawStreetLamp(x, baseY, h){
 
 /* ---------- 테마: 무지개 구름 하늘길 ------------------------------------- */
 function drawSkyTheme(){
-  ctx.fillStyle = skyGrad([[0, '#7cc4f5'], [0.3, '#bfe2ff'], [0.55, '#f4dcf0'], [0.8, '#ffe9cf'], [1, '#fff7e0']], 0, 620);
+  ctx.fillStyle = skyGrad([[0, '#63b8f7'], [0.26, '#a9d9ff'], [0.48, '#dcdef7'], [0.66, '#ffd8c6'], [0.85, '#ffe8c8'], [1, '#fff7e5']], 0, 620);
   ctx.fillRect(0, 0, W, 620);
 
-  glowAt(1120, 108, 200, 'rgba(255,250,210,0.95)', 'rgba(255,240,190,0)');
+  glowAt(1120, 108, 150, 'rgba(255,250,210,0.55)', 'rgba(255,240,190,0)');
   ctx.fillStyle = '#fffbe2';
   ctx.beginPath(); ctx.arc(1120, 108, 50, 0, TAU); ctx.fill();
 
@@ -1461,13 +1461,13 @@ function drawSkyTheme(){
 
   /* 무지개 */
   ctx.save();
-  ctx.globalAlpha = 0.42;
+  ctx.globalAlpha = 0.4;
   var cols = ['#ff8b8b', '#ffc27a', '#ffe884', '#8ee0a0', '#8cc8ff', '#b79bff'];
   for (var i = 0; i < cols.length; i++) {
     ctx.strokeStyle = cols[i];
-    ctx.lineWidth = 22;
+    ctx.lineWidth = 20;
     ctx.beginPath();
-    ctx.arc(560, 1040, 560 - i * 22, Math.PI * 1.12, Math.PI * 1.88);
+    ctx.arc(640, 960, 556 - i * 20, Math.PI, TAU);
     ctx.stroke();
   }
   ctx.restore();
@@ -1478,11 +1478,11 @@ function drawSkyTheme(){
     drawCloud(x, hR(n, 44, 210, 360), 96 * s2, 'rgba(255,255,255,0.8)');
   });
 
-  hillLine(492, 24, 0.0022, 0.16, '#eef5ff');
-  hillLine(534, 30, 0.003, 0.3, '#dbe8fb');
+  hillLine(492, 24, 0.0022, 0.16, '#e4efff');
+  hillLine(534, 30, 0.003, 0.3, '#cadcf8');
 
   /* 구름 바닥(지면) */
-  ctx.fillStyle = skyGrad([[0, '#ffffff'], [0.5, '#f7faff'], [1, '#e4edff']], 590, 720);
+  ctx.fillStyle = skyGrad([[0, '#ffffff'], [0.45, '#f4f8ff'], [1, '#dbe7fb']], 590, 720);
   ctx.fillRect(0, 590, W, 130);
   ctx.fillStyle = 'rgba(158,186,226,0.35)';
   ctx.fillRect(0, 584, W, 9);
