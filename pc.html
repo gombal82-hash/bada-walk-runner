@@ -725,6 +725,8 @@ function spawnBeat(){
   var diff = G.endless ? 1 : clamp(G.meters / st.goal, 0, 1);
   var x = W + 140;
   var r = Math.random();
+  var intro = (G.stage.n === 1 && !G.endless && G.meters < G.stage.goal * 0.55);
+  if (intro && r >= 0.50) r = Math.random() * 0.5;   /* 도입 구간: 공중 장애물 없이 */
 
   if (r < 0.50) {
     addObstacle(pick(pool.ground), x);
@@ -770,7 +772,7 @@ function fire(){
   if (!p || p.dead) return;
   if (G.attackCd > 0) return;
   var sliding = p.slideT > 0 && p.onGround;
-  var y = p.y - (sliding ? sH * 0.30 : sH * 0.56);
+  var y = p.y - (sliding ? sH * 0.22 : sH * 0.40);
   var x = p.x + sH * 0.44;
   if (G.feverOn) {
     G.attackCd = 0.105;
