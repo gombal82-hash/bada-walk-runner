@@ -452,6 +452,14 @@ function clickUI(b){
   else if (id.indexOf('stage:') === 0) startStage(parseInt(id.split(':')[1], 10));
   else if (id === 'gallery') openGallery();
   else if (id === 'gallery-back') showTitle();
+  else if (id === 'reset') { G.resetAsk = true; G.resetAskT = G.time + 4; }
+  else if (id === 'reset-confirm') {
+    save = { best: 0, photos: [], cleared: [], muted: Snd.isMuted() };
+    persist();
+    G.best = 0; G.resetAsk = false;
+    Snd.click();
+    showTitle();
+  }
   else if (id === 'mute') Snd.setMuted(!Snd.isMuted());
   else if (id === 'pause') togglePause();
   else if (id === 'fullscreen') toggleFullscreen();
@@ -3467,6 +3475,12 @@ function drawGalleryScreen(){
   }
 
   button('gallery-back', 90, 648, 200, 52, '← 타이틀로', { dark: true, size: 19 });
+  if (G.resetAsk && G.time < G.resetAskT) {
+    button('reset-confirm', 1010, 648, 180, 52, '정말 초기화!', { size: 18 });
+  } else {
+    G.resetAsk = false;
+    button('reset', 1040, 648, 150, 52, '기록 초기화', { dark: true, size: 17 });
+  }
   textAt('Esc 또는 G 로 돌아가기', 312, 680, 15, 'rgba(255,255,255,0.5)', '700');
   ctx.textAlign = 'right';
   textAt('최고 점수 ' + fmt(save.best), 1190, 682, 18, 'rgba(255,255,255,0.7)', '800', 'right');
