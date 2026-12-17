@@ -748,6 +748,7 @@ function spawnBeat(){
 
   var gap = lerp(730, 560, diff) + rand(0, 110);
   if (G.stage.theme === 'sky') gap *= 0.94;
+  if (G.stage.n === 1 && !G.endless) gap *= 1.22;   /* 1스테이지는 도입 구간: 조금 더 여유 있게 */
   G.nextSpawn = G.dist + gap;
 }
 
@@ -791,7 +792,7 @@ function hurt(srcX){
   var p = G.player;
   if (p.invuln > 0 || p.dead) return;
   G.hearts -= 1;
-  p.invuln = 1.6;
+  p.invuln = 2.0;
   G.combo = 0; G.comboT = 0;
   G.shake = 12; G.flash = 0.42;
   Snd.hurt();
