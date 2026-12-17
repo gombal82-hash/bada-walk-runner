@@ -628,8 +628,9 @@ function openGallery(){
 
 function photoFor(stageN, repeat){
   if (!PHOTOS || !PHOTOS.length) return -1;
-  var idx = ((stageN - 1) + (repeat || 0) * 4) % PHOTOS.length;
-  return idx;
+  /* 아직 못 받은 사진을 순서대로 하나씩: 첫 클리어는 0번(분홍 모자 나들이 바다) */
+  for (var i = 0; i < PHOTOS.length; i++) if (save.photos.indexOf(i) < 0) return i;
+  return ((stageN - 1) + (repeat || 0) * 4) % PHOTOS.length;
 }
 
 function stageClear(){
@@ -3398,88 +3399,90 @@ function drawPolaroid(x, y, w, h, idx, rot, t){
 
 function drawGalleryScreen(){
   drawBackground();
-  ctx.fillStyle = 'rgba(6,10,18,0.82)';
+  ctx.fillStyle = 'rgba(6,10,18,0.84)';
   ctx.fillRect(0, 0, W, H);
 
-  textAt('바다 사진 갤러리', 90, 92, 40, '#ffffff', '900');
+  textAt('바다 사진 갤러리', 90, 88, 38, '#ffffff', '900');
   textAt('스테이지를 클리어하면 바다 사진이 한 장씩 열려요 · ' + save.photos.length + ' / ' + PHOTOS.length,
-    92, 128, 18, 'rgba(255,255,255,0.62)', '700');
+    92, 122, 17, 'rgba(255,255,255,0.62)', '700');
 
-  var pos = [[190, 300], [420, 300], [650, 300], [880, 300], [305, 560], [535, 560], [765, 560]];
+  var pos = [[325, 282], [535, 282], [745, 282], [955, 282], [430, 520], [640, 520], [850, 520]];
   for (var i = 0; i < PHOTOS.length && i < pos.length; i++) {
     var owned = save.photos.indexOf(i) >= 0;
-    var px = pos[i][0], py = pos[i][1];
-    var rot = (i % 2 ? 0.02 : -0.022) + (i % 3 - 1) * 0.008;
+    var cx = pos[i][0], cy = pos[i][1];
+    var rot = (i % 2 ? 0.018 : -0.02) + (i % 3 - 1) * 0.007;
     if (owned) {
-      drawPolaroid(px, py, 186, 240, i, rot);
+      drawPolaroid(cx, cy, 172, 222, i, rot);
     } else {
       ctx.save();
-      ctx.translate(px, py);
+      ctx.translate(cx, cy);
       ctx.rotate(rot);
-      ctx.fillStyle = 'rgba(22,28,42,0.9)';
-      rrPath(-93, -120, 186, 240, 10); ctx.fill();
+      ctx.fillStyle = 'rgba(22,28,42,0.92)';
+      rrPath(-86, -111, 172, 222, 10); ctx.fill();
       ctx.strokeStyle = 'rgba(255,255,255,0.15)'; ctx.lineWidth = 2;
-      rrPath(-93, -120, 186, 240, 10); ctx.stroke();
-      ctx.fillStyle = 'rgba(255,255,255,0.18)';
-      rrPath(-80, -107, 160, 164, 4); ctx.fill();
+      rrPath(-86, -111, 172, 222, 10); ctx.stroke();
+      ctx.fillStyle = 'rgba(255,255,255,0.16)';
+      rrPath(-74, -99, 148, 152, 4); ctx.fill();
       ctx.fillStyle = 'rgba(255,255,255,0.55)';
-      ctx.font = kfont(46, '800');
+      ctx.font = kfont(42, '800');
       ctx.textAlign = 'center';
-      ctx.fillText('?', 0, 10);
-      ctx.font = kfont(14, '700');
-      ctx.fillText('STAGE ' + (i + 1) + ' 클리어', 0, 50);
+      ctx.fillText('?', 0, 8);
+      ctx.font = kfont(13, '700');
+      ctx.fillText('클리어하면 열려요', 0, 46);
       ctx.restore();
       ctx.textAlign = 'left';
     }
   }
 
-  button('gallery-back', 90, 640, 210, 56, '← 타이틀로', { dark: true, size: 20 });
-  textAt('Esc 또는 G 로 돌아가기', 320, 674, 15, 'rgba(255,255,255,0.5)', '700');
+  button('gallery-back', 90, 648, 200, 52, '← 타이틀로', { dark: true, size: 19 });
+  textAt('Esc 또는 G 로 돌아가기', 312, 680, 15, 'rgba(255,255,255,0.5)', '700');
+  ctx.textAlign = 'right';
+  textAt('최고 점수 ' + fmt(save.best), 1190, 682, 18, 'rgba(255,255,255,0.7)', '800', 'right');
+  ctx.textAlign = 'left';
 }
 
 /* ---------- 클리어 ------------------------------------------------------ */
 function drawClearScreen(){
-  ctx.fillStyle = 'rgba(6,10,18,0.62)';
+  ctx.fillStyle = 'rgba(6,10,18,0.6)';
   ctx.fillRect(0, 0, W, H);
 
-  var px = 120, py = 92, pw = 1040, ph = 540;
-  panel(px, py, pw, ph, { fill: 'rgba(14,22,36,0.92)', r: 26 });
+  var px = 120, py = 80, pw = 1040, ph = 560;
+  panel(px, py, pw, ph, { fill: 'rgba(14,22,36,0.93)', r: 26 });
 
   var t = easeOut(clamp(G.clearT / 0.5, 0, 1));
   ctx.save();
   ctx.globalAlpha = t;
   ctx.textAlign = 'center';
-  ctx.font = kfont(24, '800');
+  ctx.font = kfont(23, '800');
   ctx.fillStyle = '#9fe6b4';
-  ctx.fillText(G.endless ? 'BONUS RUN' : 'STAGE ' + G.stage.n + ' CLEAR!', px + pw / 2, py + 66);
-  ctx.font = kfont(58, '900');
-  ctx.lineWidth = 8; ctx.strokeStyle = 'rgba(0,0,0,0.3)';
-  ctx.strokeText(G.endless ? '무한 산책길 종료!' : '보스 격파!', px + pw / 2, py + 128);
-  var g = ctx.createLinearGradient(0, py + 80, 0, py + 140);
+  ctx.fillText(G.endless ? 'BONUS RUN' : 'STAGE ' + G.stage.n + ' CLEAR!', 640, py + 58);
+  ctx.font = kfont(54, '900');
+  ctx.lineWidth = 8; ctx.strokeStyle = 'rgba(0,0,0,0.35)';
+  ctx.strokeText(G.endless ? '무한 산책길 종료!' : '보스 격파!', 640, py + 118);
+  var g = ctx.createLinearGradient(0, py + 74, 0, py + 124);
   g.addColorStop(0, '#ffe9a0'); g.addColorStop(1, '#ffb04a');
   ctx.fillStyle = g;
-  ctx.fillText(G.endless ? '무한 산책길 종료!' : '보스 격파!', px + pw / 2, py + 128);
+  ctx.fillText(G.endless ? '무한 산책길 종료!' : '보스 격파!', 640, py + 118);
   ctx.restore();
   ctx.textAlign = 'left';
 
   /* 점수 */
-  ctx.textAlign = 'right';
-  textAt('점수', px + 372, py + 206, 18, 'rgba(255,255,255,0.6)', '800', 'right');
-  textAt(fmt(G.score), px + 372, py + 252, 46, '#ffffff', '900', 'right');
-  textAt('최고 콤보 ' + G.comboBest, px + 372, py + 292, 18, 'rgba(255,255,255,0.7)', '700', 'right');
+  textAt('점수', 396, py + 198, 18, 'rgba(255,255,255,0.6)', '800', 'right');
+  textAt(fmt(G.score), 396, py + 248, 48, '#ffffff', '900', 'right');
+  textAt('최고 콤보 ' + G.comboBest, 396, py + 288, 18, 'rgba(255,255,255,0.7)', '700', 'right');
   if (G.isNewBest && G.score > 0) {
-    textAt('NEW BEST!', px + 372, py + 330, 20, '#ffd166', '900', 'right');
+    textAt('NEW BEST!', 396, py + 326, 21, '#ffd166', '900', 'right');
   }
-  ctx.textAlign = 'left';
 
   /* 사진 보상 */
   if (G.photoIdx >= 0) {
-    drawPolaroid(px + 660, py + 250, 232, 300, G.photoIdx, 0.02);
+    drawPolaroid(920, py + 236, 226, 292, G.photoIdx, 0.015);
     if (G.isNewPhoto) {
       ctx.save();
-      ctx.translate(px + 660, py + 108);
+      ctx.translate(920, py + 74);
+      ctx.rotate(-0.02);
       ctx.fillStyle = '#ff4d6d';
-      rrPath(-92, -20, 184, 40, 20); ctx.fill();
+      rrPath(-96, -20, 192, 40, 20); ctx.fill();
       ctx.fillStyle = '#fff';
       ctx.font = kfont(19, '900');
       ctx.textAlign = 'center';
@@ -3490,20 +3493,20 @@ function drawClearScreen(){
   }
 
   /* 버튼 */
-  var by = py + ph - 92;
+  var by = py + 430;
   if (G.endless) {
-    button('next', px + 80, by, 250, 64, '다시 달리기', { size: 22 });
-    button('titlescreen', px + 348, by, 200, 64, '타이틀', { dark: true, size: 22 });
+    button('next', 200, by, 250, 64, '다시 달리기', { size: 22 });
+    button('titlescreen', 470, by, 200, 64, '타이틀', { dark: true, size: 22 });
   } else if (G.stageIdx < MAX_STAGE - 1) {
-    button('next', px + 80, by, 268, 64, '다음 스테이지  ▶', { size: 22 });
-    button('restart', px + 366, by, 178, 64, '다시 하기', { dark: true, size: 21 });
-    button('titlescreen', px + 562, by, 160, 64, '타이틀', { dark: true, size: 21 });
+    button('next', 200, by, 268, 64, '다음 스테이지  ▶', { size: 22 });
+    button('restart', 486, by, 178, 64, '다시 하기', { dark: true, size: 21 });
+    button('titlescreen', 682, by, 160, 64, '타이틀', { dark: true, size: 21 });
   } else {
-    button('next', px + 80, by, 268, 64, '보너스 무한 모드  ▶', { size: 21 });
-    button('restart', px + 366, by, 178, 64, '다시 하기', { dark: true, size: 21 });
-    button('titlescreen', px + 562, by, 160, 64, '타이틀', { dark: true, size: 21 });
+    button('next', 200, by, 268, 64, '보너스 무한 모드  ▶', { size: 21 });
+    button('restart', 486, by, 178, 64, '다시 하기', { dark: true, size: 21 });
+    button('titlescreen', 682, by, 160, 64, '타이틀', { dark: true, size: 21 });
   }
-  textAt('Enter 다음 · R 다시 하기 · Esc 타이틀', px + 80, py + ph - 14, 14, 'rgba(255,255,255,0.45)', '700');
+  textAt('Enter 다음 · R 다시 하기 · Esc 타이틀', 200, py + ph - 18, 14, 'rgba(255,255,255,0.42)', '700');
 }
 
 /* ---------- 게임오버 ---------------------------------------------------- */
