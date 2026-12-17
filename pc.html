@@ -482,7 +482,10 @@ window.BADA_PC = {
         phase: G.boss.phase, action: G.boss.action } : null,
       fever: Math.round(G.fever), feverOn: G.feverOn, combo: G.combo,
       photos: save.photos.slice(), cleared: save.cleared.slice(), best: save.best,
-      player: G.player ? { x: Math.round(G.player.x), y: Math.round(G.player.y), onGround: G.player.onGround } : null
+      player: G.player ? { x: Math.round(G.player.x), y: Math.round(G.player.y), onGround: G.player.onGround } : null,
+      speed: Math.round(G.speed), time: Math.round(G.time * 10) / 10,
+      obs: G.obs.slice(0, 5).map(function(o){ return { k: o.kind, x: Math.round(o.x), y: Math.round(o.y) }; }),
+      items: G.items.slice(0, 5).map(function(o){ return { k: o.kind, x: Math.round(o.x), y: Math.round(o.y) }; })
     };
   },
   W: W, H: H
