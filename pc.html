@@ -291,7 +291,8 @@ var G = {
   toast: null,
   titleT: 0,
   gallerySel: -1,
-  hintT: 0
+  hintT: 0,
+  keyTimes: []
 };
 
 function makePlayer(){
@@ -344,6 +345,8 @@ function doSlide(){
 
 function onKeyDown(e){
   var c = e.code;
+  G.keyTimes.push(Math.round(performance.now()));
+  if (G.keyTimes.length > 60) G.keyTimes.shift();
   if (c === 'Space' || c.indexOf('Arrow') === 0 || c === 'Tab') e.preventDefault();
   G.keys[c] = true;
   if (e.repeat) { return; }
@@ -484,6 +487,8 @@ window.BADA_PC = {
       photos: save.photos.slice(), cleared: save.cleared.slice(), best: save.best,
       player: G.player ? { x: Math.round(G.player.x), y: Math.round(G.player.y), onGround: G.player.onGround } : null,
       speed: Math.round(G.speed), time: Math.round(G.time * 10) / 10,
+      shotsN: G.shots.length,
+      keyTimes: G.keyTimes.slice(-14),
       obs: G.obs.slice(0, 5).map(function(o){ return { k: o.kind, x: Math.round(o.x), y: Math.round(o.y) }; }),
       items: G.items.slice(0, 5).map(function(o){ return { k: o.kind, x: Math.round(o.x), y: Math.round(o.y) }; })
     };
